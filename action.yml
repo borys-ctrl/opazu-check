@@ -1,0 +1,53 @@
+name: 'Opazu: do AI assistants recommend your app?'
+description: 'After each deploy, ask ChatGPT, Gemini and Perplexity (plus Claude and Grok if you like) whether they recommend your app, and who they name instead.'
+author: 'Opazu'
+branding:
+  icon: 'search'
+  color: 'green'
+inputs:
+  api-key:
+    description: 'Your Opazu API key (store it as a secret: OPAZU_API_KEY). Get one (free credit to start) at https://www.opazu.com/account'
+    required: true
+  name:
+    description: 'App or business name (default: package.json name)'
+    required: false
+  url:
+    description: 'Website (default: package.json homepage)'
+    required: false
+  what:
+    description: 'What it is, the way a buyer would search for it, e.g. "invoicing app for freelancers" (default: package.json description)'
+    required: false
+  ais:
+    description: 'Which AIs to ask: chatgpt,gemini,perplexity,claude,grok'
+    required: false
+    default: 'chatgpt,gemini,perplexity'
+  fail-under:
+    description: 'Fail the step if named in fewer than this % of answers (leave empty to never fail)'
+    required: false
+outputs:
+  visibility:
+    description: 'Percent of AI answers that named the app'
+    value: ${{ steps.check.outputs.visibility }}
+  report_url:
+    description: 'Link to the full report with next steps'
+    value: ${{ steps.check.outputs.report_url }}
+runs:
+  using: 'composite'
+  steps:
+    - id: check
+      shell: bash
+      env:
+        OPAZU_API_KEY: ${{ inputs.api-key }}
+        IN_NAME: ${{ inputs.name }}
+        IN_URL: ${{ inputs.url }}
+        IN_WHAT: ${{ inputs.what }}
+        IN_AIS: ${{ inputs.ais }}
+        IN_FAIL: ${{ inputs.fail-under }}
+      run: |
+        set -- check
+        [ -n "$IN_NAME" ] && set -- "$@" --name "$IN_NAME"
+        [ -n "$IN_URL" ] && set -- "$@" --url "$IN_URL"
+        [ -n "$IN_WHAT" ] && set -- "$@" --what "$IN_WHAT"
+        [ -n "$IN_AIS" ] && set -- "$@" --ais "$IN_AIS"
+        [ -n "$IN_FAIL" ] && set -- "$@" --fail-under "$IN_FAIL"
+        node "${{ github.action_path }}/bin/opazu.js" "$@"

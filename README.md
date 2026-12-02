@@ -1,0 +1,92 @@
+# Opazu: check if ChatGPT recommends your app
+
+Ask ChatGPT, Gemini, Perplexity, Claude and Grok the questions your buyers ask, without your name in them, and see:
+
+- how often your app is **named** (for example "named in 4 of 18 answers"),
+- **who is named instead**, per AI,
+- which **sites the AIs read** before answering,
+- a link to the full report with the next steps to get named.
+
+Run it after every deploy (GitHub Action), from your terminal, or let your AI agent run it (MCP / REST API).
+About $2 a check, pay per use, free credit to start. No subscription.
+
+## 1. After every deploy: GitHub Action
+
+1. Get an API key at [opazu.com/account](https://www.opazu.com/account) (free credit to start) and add it to your repo as the secret `OPAZU_API_KEY`.
+2. Add this workflow as `.github/workflows/ai-visibility.yml`:
+
+```yaml
+name: AI visibility
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * 1'   # every Monday; or trigger it after your deploy job
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: borys-ctrl/opazu-check@v1
+        with:
+          api-key: ${{ secrets.OPAZU_API_KEY }}
+          name: Invoicely
+          url: https://invoicely.example
+          what: invoicing app for freelancers   # how a buyer would search for it
+          # ais: chatgpt,gemini,perplexity,claude,grok
+          # fail-under: 10                      # fail the job if named in under 10% of answers
+```
+
+The result appears in the job summary:
+
+| AI | Named | Most named instead |
+|---|---|---|
+| ChatGPT | 0% | FreshBooks |
+| Gemini | 17% | Wave |
+| Perplexity | 33% | FreshBooks |
+
+Outputs: `visibility` (percent of answers that named you) and `report_url`.
+
+Run it on a schedule (weekly) rather than on every push: AI answers change slowly, and each check costs about $2.
+
+## 2. From your terminal
+
+```bash
+export OPAZU_API_KEY=your_key
+npx -y github:borys-ctrl/opazu-check check --name "Invoicely" --url invoicely.example --what "invoicing app for freelancers"
+```
+
+Inside a project with a `package.json`, the name, `homepage` and `description` are used by default, so this is enough:
+
+```bash
+npx -y github:borys-ctrl/opazu-check check
+```
+
+Options: `--ais chatgpt,gemini,perplexity,claude,grok`, `--city Austin --state TX` (local business), `--fail-under 10`, `--json`.
+
+## 3. From Claude, ChatGPT, Cursor or Claude Code (MCP)
+
+Add the remote MCP server `https://www.opazu.com/api/mcp` as a connector, then ask:
+"Use Opazu to check if AI assistants recommend my app, then help me with the next steps."
+Setup per app: [opazu.com/agents](https://www.opazu.com/agents).
+
+## 4. REST API
+
+```bash
+curl -X POST https://www.opazu.com/api/v1/checks \
+  -H "Authorization: Bearer $OPAZU_API_KEY" -H "Content-Type: application/json" \
+  -d '{"business_name":"Invoicely","website":"invoicely.example","business_type":"invoicing app for freelancers","online":true,"wait":true}'
+```
+
+Docs: [opazu.com/docs/api](https://www.opazu.com/docs/api) · OpenAPI: [opazu.com/openapi.json](https://www.opazu.com/openapi.json)
+
+## How the check works
+
+Opazu writes the questions a buyer would ask for your category ("best invoicing app for freelancers"), asks each AI through its official API with web search on, in a fresh chat, several times, and counts the answers that name you. A single answer means little because AI answers change between runs; the share across many answers is the number that holds up.
+
+## Pricing
+
+Per answer: Perplexity 3¢, ChatGPT 12¢, Gemini 13¢, Claude 20¢, Grok 20¢. A standard check on ChatGPT, Gemini and Perplexity is under $2. New accounts start with free credit.
+
+## License
+
+MIT

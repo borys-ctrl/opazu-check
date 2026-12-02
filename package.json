@@ -1,0 +1,13 @@
+{
+  "name": "opazu",
+  "version": "1.0.0",
+  "description": "Check if ChatGPT, Gemini, Perplexity, Claude and Grok recommend your app. Run it after deploy, in CI, or ask your AI agent to run it.",
+  "bin": { "opazu": "bin/opazu.js" },
+  "files": ["bin", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "keywords": ["ai-visibility", "chatgpt", "generative-engine-optimization", "geo", "aeo", "llm-seo", "perplexity", "gemini", "claude", "github-action", "mcp"],
+  "homepage": "https://www.opazu.com",
+  "repository": { "type": "git", "url": "git+https://github.com/borys-ctrl/opazu-check.git" },
+  "license": "MIT",
+  "author": "Opazu <borys@opazu.com>"
+}
