@@ -8,7 +8,21 @@ Ask ChatGPT, Gemini, Perplexity, Claude and Grok the questions your buyers ask, 
 - a link to the full report with the next steps to get named.
 
 Run it after every deploy (GitHub Action), from your terminal, or let your AI agent run it (MCP / REST API).
-About $2 a check, pay per use, free credit to start. No subscription.
+About $2 a check, pay per use. **Your first check needs no account or key.** No subscription.
+
+## Try it now, no key
+
+```bash
+# Can AI crawlers read your site? Free, always, no key.
+npx -y github:borys-ctrl/opazu-check readiness yoursite.com
+
+# Do AI assistants recommend you? First check free, no key.
+npx -y github:borys-ctrl/opazu-check check --name "Invoicely" --url invoicely.example --what "invoicing app for freelancers"
+```
+
+`readiness` checks robots.txt for AI search and training crawlers, text visible without JavaScript, title, description, main heading, schema.org data, sitemap, llms.txt and canonical address, and prints a fix to paste for each problem. `--fail-under <n>` exits 1 if fewer than n checks pass; `--fail-on-blocked` exits 1 if AI search crawlers are blocked (useful in CI).
+
+The free `check` prints a claim link: open it to keep the report and get an API key for more checks.
 
 ## 1. After every deploy: GitHub Action
 

@@ -8,8 +8,11 @@ const path = require('path');
 
 const API = (process.env.OPAZU_API_URL || 'https://www.opazu.com/api/v1').replace(/\/$/, '');
 const HELP = `Usage: npx opazu check [options]
+       npx opazu readiness <url> [--json] [--fail-under <passed>]
 
-Checks whether AI assistants recommend your app when buyers ask, without your name in the question.
+check: whether AI assistants recommend your app when buyers ask, without your name in the question.
+readiness: whether AI crawlers can read your site (robots.txt for AI bots, text without JavaScript,
+           title, schema, sitemap, llms.txt), with fixes to paste. Free, no key.
 
 Options:
   --name <name>        App or business name (default: package.json "name")
@@ -21,8 +24,8 @@ Options:
   --fail-under <pct>   Exit with code 1 if you are named in fewer than <pct>% of answers
   --json               Print the raw result as JSON
 
-Needs OPAZU_API_KEY (get one at https://www.opazu.com/account, free credit to start).
-A standard check costs about $2. No subscription.`;
+With no OPAZU_API_KEY, your first check is free (no account). For more, get a key at
+https://www.opazu.com/account. A standard check costs about $2. No subscription.`;
 
 function args(argv) {
   const o = { _: [] };
@@ -39,7 +42,9 @@ function pkg() {
 }
 
 async function call(method, p, key, body) {
-  const r = await fetch(API + p, { method, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.0' }, body: body ? JSON.stringify(body) : undefined });
+  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.1' };
+  if (key) headers.Authorization = `Bearer ${key}`;
+  const r = await fetch(API + p, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
   if (!r.ok && r.status !== 202) throw new Error((j.error && j.error.message) || `HTTP ${r.status}`);
   return j;
@@ -64,13 +69,32 @@ function summaryMd(r) {
   return `### Do AI assistants recommend ${r.business.name}?\n\nNamed in **${r.named} of ${r.answers}** answers (${pct(r.visibility)}).\n\n| AI | Named | Most named instead |\n|---|---|---|\n${rows}\n\n[Full report and next steps](${r.report_url}) · checked by [Opazu](https://www.opazu.com)\n`;
 }
 
+async function readiness(o) {
+  const url = o._[1] || o.url || pkg().homepage;
+  if (!url) { console.error('Usage: npx opazu readiness <url>'); process.exit(2); }
+  const r = await call('GET', `/readiness?url=${encodeURIComponent(String(url))}`);
+  if (o.json) console.log(JSON.stringify(r, null, 2));
+  else {
+    const mark = { pass: '✓', warn: '!', fail: '✗' };
+    console.log(`\nAI readiness of ${r.final_url}: ${r.score.passed} of ${r.score.total} passed, ${r.score.failed} to fix, ${r.score.warnings} to improve\n`);
+    for (const c of r.checks) {
+      console.log(`${mark[c.status]} ${c.title}: ${c.finding}`);
+      if (c.status !== 'pass' && c.fix) console.log(`  Fix${c.fix_file ? ` (${c.fix_file})` : ''}:\n${c.fix.split('\n').map(l => '    ' + l).join('\n')}`);
+    }
+    console.log(`\n${r.note}\n`);
+  }
+  const fu = o['fail-under'] !== undefined ? Number(o['fail-under']) : NaN;
+  if (!isNaN(fu) && r.score.passed < fu) { console.error(`${r.score.passed} checks passed, below --fail-under ${fu}.`); process.exit(1); }
+  if (r.checks.some(c => c.id === 'ai_search_bots' && c.status === 'fail') && o['fail-on-blocked']) process.exit(1);
+}
+
 async function main() {
   const o = args(process.argv.slice(2));
   const cmd = o._[0];
   if (!cmd || cmd === 'help' || o.help) { console.log(HELP); return; }
+  if (cmd === 'readiness') return readiness(o);
   if (cmd !== 'check') { console.error(`Unknown command "${cmd}".\n\n${HELP}`); process.exit(2); }
-  const key = process.env.OPAZU_API_KEY;
-  if (!key) { console.error('Missing OPAZU_API_KEY. Get a key (free credit to start) at https://www.opazu.com/account, then:\n  export OPAZU_API_KEY=...'); process.exit(2); }
+  let key = process.env.OPAZU_API_KEY || '';
   const p = pkg();
   const name = o.name || p.displayName || p.name;
   const website = o.url || p.homepage;
@@ -80,6 +104,7 @@ async function main() {
   const body = { business_name: String(name), website: String(website), business_type: String(what), wait: true, ...(local ? { city: String(o.city), state: String(o.state) } : { online: true }), ...(o.ais ? { engines: String(o.ais).split(',').map(s => s.trim()) } : {}) };
   if (!o.json) console.error(`Asking AI assistants about ${name}… (usually 1-3 minutes)`);
   let r = await call('POST', '/checks', key, body);
+  if (!key && r.anon_key) { key = r.anon_key; if (!o.json) console.error(`Free first check (no account). To keep it and run more, open: ${r.claim_url}`); }
   const until = Date.now() + 8 * 60e3;
   while ((r.status === 'queued' || r.status === 'running') && Date.now() < until) {
     await new Promise(s => setTimeout(s, 10000));
