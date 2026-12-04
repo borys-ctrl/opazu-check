@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "opazu": { "type": "http", "url": "https://www.opazu.com/api/mcp" }
+  }
+}

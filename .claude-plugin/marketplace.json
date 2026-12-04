@@ -1,0 +1,14 @@
+{
+  "name": "opazu",
+  "description": "Opazu: check if AI assistants recommend your app, and fix it from your coding agent.",
+  "owner": { "name": "Opazu", "email": "borys@opazu.com", "url": "https://www.opazu.com" },
+  "plugins": [
+    {
+      "name": "opazu",
+      "source": "./plugin",
+      "description": "AI visibility (GEO/AEO) for your app: free AI-crawler readiness check, and whether ChatGPT, Gemini, Perplexity, Claude and Grok recommend you.",
+      "category": "marketing",
+      "tags": ["ai-visibility", "geo", "aeo", "seo", "mcp"]
+    }
+  ]
+}

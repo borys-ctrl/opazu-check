@@ -26,6 +26,22 @@ npx -y opazu check --name "Invoicely" --url invoicely.example --what "invoicing 
 
 The free `check` prints a claim link: open it to keep the report and get an API key for more checks.
 
+## In your coding agent
+
+**Claude Code** (plugin: the MCP server plus a skill that knows when to use it):
+
+```
+/plugin install opazu --marketplace borys-ctrl/opazu-check
+```
+
+**Gemini CLI** (extension):
+
+```bash
+gemini extensions install https://github.com/borys-ctrl/opazu-check
+```
+
+Any other MCP client: `https://www.opazu.com/api/mcp` (streamable HTTP, OAuth). Setup for Codex, Cursor, VS Code, Devin and more: [opazu.com/docs/setup](https://www.opazu.com/docs/setup).
+
 ## 1. After every deploy: GitHub Action
 
 **Free, no key: can AI crawlers read your site?** Add this step after your deploy job. It fails the build if robots.txt blocks AI search crawlers, and writes the findings and fixes to the job summary.

@@ -1,0 +1,16 @@
+{
+  "name": "opazu",
+  "displayName": "Opazu",
+  "version": "1.0.0",
+  "description": "Check if ChatGPT, Gemini, Perplexity, Claude and Grok recommend your app or business, who they name instead, and fix what keeps you out of AI answers.",
+  "author": { "name": "Opazu", "email": "borys@opazu.com", "url": "https://www.opazu.com" },
+  "homepage": "https://www.opazu.com/agents",
+  "repository": "https://github.com/borys-ctrl/opazu-check",
+  "license": "MIT",
+  "keywords": ["ai-visibility", "geo", "aeo", "llm-seo", "chatgpt", "perplexity", "gemini", "seo", "mcp"],
+  "icon": "./logo.png",
+  "documentationUrl": "https://www.opazu.com/docs/setup/claude-code",
+  "supportUrl": "https://www.opazu.com/support",
+  "privacyPolicyUrl": "https://www.opazu.com/privacy",
+  "termsOfServiceUrl": "https://www.opazu.com/terms"
+}

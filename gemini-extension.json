@@ -1,0 +1,9 @@
+{
+  "name": "opazu",
+  "version": "1.0.0",
+  "description": "Check if ChatGPT, Gemini, Perplexity, Claude and Grok recommend your app or business, and fix what keeps you out of AI answers. Free AI-crawler readiness check included.",
+  "mcpServers": {
+    "opazu": { "httpUrl": "https://www.opazu.com/api/mcp" }
+  },
+  "contextFileName": "GEMINI.md"
+}
