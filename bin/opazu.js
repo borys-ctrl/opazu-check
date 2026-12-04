@@ -42,7 +42,7 @@ function pkg() {
 }
 
 async function call(method, p, key, body) {
-  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.2' };
+  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.2.1' };
   if (key) headers.Authorization = `Bearer ${key}`;
   const r = await fetch(API + p, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));

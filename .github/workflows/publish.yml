@@ -5,7 +5,7 @@ on:
     tags: ['v*.*.*']
 permissions:
   contents: read
-  id-token: write   # npm provenance, and trusted publishing later
+  id-token: write   # npm trusted publishing (OIDC) and provenance: no token needed
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -22,5 +22,3 @@ jobs:
           V=$(node -p "require('./package.json').version")
           if npm view "opazu@$V" version >/dev/null 2>&1; then echo "opazu@$V already published"; exit 0; fi
           npm stage publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
