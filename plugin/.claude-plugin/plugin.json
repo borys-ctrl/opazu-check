@@ -8,7 +8,7 @@
   "repository": "https://github.com/borys-ctrl/opazu-check",
   "license": "MIT",
   "keywords": ["ai-visibility", "geo", "aeo", "llm-seo", "chatgpt", "perplexity", "gemini", "seo", "mcp"],
-  "icon": "./logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.opazu.com/docs/setup/claude-code",
   "supportUrl": "https://www.opazu.com/support",
   "privacyPolicyUrl": "https://www.opazu.com/privacy",
