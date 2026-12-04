@@ -1,5 +1,7 @@
 # Opazu: check if ChatGPT recommends your app
 
+[![npm](https://img.shields.io/npm/v/opazu)](https://www.npmjs.com/package/opazu)
+
 Ask ChatGPT, Gemini, Perplexity, Claude and Grok the questions your buyers ask, without your name in them, and see:
 
 - how often your app is **named** (for example "named in 4 of 18 answers"),
@@ -14,10 +16,10 @@ About $2 a check, pay per use. **Your first check needs no account or key.** No 
 
 ```bash
 # Can AI crawlers read your site? Free, always, no key.
-npx -y github:borys-ctrl/opazu-check readiness yoursite.com
+npx -y opazu readiness yoursite.com
 
 # Do AI assistants recommend you? First check free, no key.
-npx -y github:borys-ctrl/opazu-check check --name "Invoicely" --url invoicely.example --what "invoicing app for freelancers"
+npx -y opazu check --name "Invoicely" --url invoicely.example --what "invoicing app for freelancers"
 ```
 
 `readiness` checks robots.txt for AI search and training crawlers, text visible without JavaScript, title, description, main heading, schema.org data, sitemap, llms.txt and canonical address, and prints a fix to paste for each problem. `--fail-under <n>` exits 1 if fewer than n checks pass; `--fail-on-blocked` exits 1 if AI search crawlers are blocked (useful in CI).
@@ -78,13 +80,13 @@ Run it on a schedule (weekly) rather than on every push: AI answers change slowl
 
 ```bash
 export OPAZU_API_KEY=your_key
-npx -y github:borys-ctrl/opazu-check check --name "Invoicely" --url invoicely.example --what "invoicing app for freelancers"
+npx -y opazu check --name "Invoicely" --url invoicely.example --what "invoicing app for freelancers"
 ```
 
 Inside a project with a `package.json`, the name, `homepage` and `description` are used by default, so this is enough:
 
 ```bash
-npx -y github:borys-ctrl/opazu-check check
+npx -y opazu check
 ```
 
 Options: `--ais chatgpt,gemini,perplexity,claude,grok`, `--city Austin --state TX` (local business), `--fail-under 10`, `--json`.
