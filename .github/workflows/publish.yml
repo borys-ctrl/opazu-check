@@ -16,10 +16,11 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - run: node --check bin/opazu.js && node bin/opazu.js help > /dev/null
-      - name: Publish (skips if this version is already on npm)
+      - run: npm install -g npm@latest
+      - name: Stage on npm (a maintainer promotes it on npmjs.com; skips if already published)
         run: |
           V=$(node -p "require('./package.json').version")
           if npm view "opazu@$V" version >/dev/null 2>&1; then echo "opazu@$V already published"; exit 0; fi
-          npm publish --access public --provenance
+          npm stage publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
