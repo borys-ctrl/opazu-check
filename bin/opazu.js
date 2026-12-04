@@ -42,7 +42,7 @@ function pkg() {
 }
 
 async function call(method, p, key, body) {
-  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.1' };
+  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.2' };
   if (key) headers.Authorization = `Bearer ${key}`;
   const r = await fetch(API + p, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
@@ -69,6 +69,13 @@ function summaryMd(r) {
   return `### Do AI assistants recommend ${r.business.name}?\n\nNamed in **${r.named} of ${r.answers}** answers (${pct(r.visibility)}).\n\n| AI | Named | Most named instead |\n|---|---|---|\n${rows}\n\n[Full report and next steps](${r.report_url}) · checked by [Opazu](https://www.opazu.com)\n`;
 }
 
+function readinessMd(r) {
+  const mark = { pass: '✅', warn: '⚠️', fail: '❌' };
+  const rows = r.checks.map(c => `| ${mark[c.status] || ''} | ${c.title} | ${String(c.finding).replace(/\|/g, '/').replace(/\n/g, ' ')} |`).join('\n');
+  const fixes = r.checks.filter(c => c.status !== 'pass' && c.fix).map(c => `<details><summary>Fix: ${c.title}${c.fix_file ? ` (${c.fix_file})` : ''}</summary>\n\n\`\`\`\n${c.fix}\n\`\`\`\n</details>`).join('\n');
+  return `### Can AI assistants read ${r.final_url}?\n\n**${r.score.passed} of ${r.score.total}** checks passed, ${r.score.failed} to fix, ${r.score.warnings} to improve.\n\n| | Check | Finding |\n|---|---|---|\n${rows}\n\n${fixes}\n\nFree check by [Opazu](https://www.opazu.com/ai-readiness). To see whether ChatGPT, Gemini and Perplexity actually recommend you, use \`mode: check\`.\n`;
+}
+
 async function readiness(o) {
   const url = o._[1] || o.url || pkg().homepage;
   if (!url) { console.error('Usage: npx opazu readiness <url>'); process.exit(2); }
@@ -83,6 +90,8 @@ async function readiness(o) {
     }
     console.log(`\n${r.note}\n`);
   }
+  if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, readinessMd(r)); } catch {} }
+  if (process.env.GITHUB_OUTPUT) { try { fs.appendFileSync(process.env.GITHUB_OUTPUT, `passed=${r.score.passed}\ntotal=${r.score.total}\n`); } catch {} }
   const fu = o['fail-under'] !== undefined ? Number(o['fail-under']) : NaN;
   if (!isNaN(fu) && r.score.passed < fu) { console.error(`${r.score.passed} checks passed, below --fail-under ${fu}.`); process.exit(1); }
   if (r.checks.some(c => c.id === 'ai_search_bots' && c.status === 'fail') && o['fail-on-blocked']) process.exit(1);

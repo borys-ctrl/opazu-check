@@ -1,18 +1,22 @@
 name: 'Opazu: do AI assistants recommend your app?'
-description: 'After each deploy, ask ChatGPT, Gemini and Perplexity (plus Claude and Grok if you like) whether they recommend your app, and who they name instead.'
+description: 'Check that AI crawlers can read your site (free, no key), or ask ChatGPT, Gemini and Perplexity whether they recommend your app and who they name instead.'
 author: 'Opazu'
 branding:
   icon: 'search'
   color: 'green'
 inputs:
+  mode:
+    description: 'readiness (free, no key: can AI crawlers read your site?) or check (paid: do AI assistants recommend you?)'
+    required: false
+    default: 'check'
   api-key:
-    description: 'Your Opazu API key (store it as a secret: OPAZU_API_KEY). Get one (free credit to start) at https://www.opazu.com/account'
-    required: true
+    description: 'Your Opazu API key, needed for mode: check (store it as a secret: OPAZU_API_KEY). Get one (free credit to start) at https://www.opazu.com/account'
+    required: false
   name:
     description: 'App or business name (default: package.json name)'
     required: false
   url:
-    description: 'Website (default: package.json homepage)'
+    description: 'Website (default: package.json homepage). For readiness, the page to test, e.g. your production URL'
     required: false
   what:
     description: 'What it is, the way a buyer would search for it, e.g. "invoicing app for freelancers" (default: package.json description)'
@@ -22,32 +26,55 @@ inputs:
     required: false
     default: 'chatgpt,gemini,perplexity'
   fail-under:
-    description: 'Fail the step if named in fewer than this % of answers (leave empty to never fail)'
+    description: 'check: fail if named in fewer than this % of answers. readiness: fail if fewer than this many checks pass. Leave empty to never fail'
     required: false
+  fail-on-blocked:
+    description: 'readiness: fail if robots.txt blocks AI search crawlers (true/false)'
+    required: false
+    default: 'false'
 outputs:
   visibility:
-    description: 'Percent of AI answers that named the app'
-    value: ${{ steps.check.outputs.visibility }}
+    description: 'check: percent of AI answers that named the app'
+    value: ${{ steps.run.outputs.visibility }}
   report_url:
-    description: 'Link to the full report with next steps'
-    value: ${{ steps.check.outputs.report_url }}
+    description: 'check: link to the full report with next steps'
+    value: ${{ steps.run.outputs.report_url }}
+  passed:
+    description: 'readiness: number of checks passed'
+    value: ${{ steps.run.outputs.passed }}
+  total:
+    description: 'readiness: number of checks run'
+    value: ${{ steps.run.outputs.total }}
 runs:
   using: 'composite'
   steps:
-    - id: check
+    - id: run
       shell: bash
       env:
         OPAZU_API_KEY: ${{ inputs.api-key }}
+        IN_MODE: ${{ inputs.mode }}
         IN_NAME: ${{ inputs.name }}
         IN_URL: ${{ inputs.url }}
         IN_WHAT: ${{ inputs.what }}
         IN_AIS: ${{ inputs.ais }}
         IN_FAIL: ${{ inputs.fail-under }}
+        IN_BLOCKED: ${{ inputs.fail-on-blocked }}
       run: |
-        set -- check
-        [ -n "$IN_NAME" ] && set -- "$@" --name "$IN_NAME"
-        [ -n "$IN_URL" ] && set -- "$@" --url "$IN_URL"
-        [ -n "$IN_WHAT" ] && set -- "$@" --what "$IN_WHAT"
-        [ -n "$IN_AIS" ] && set -- "$@" --ais "$IN_AIS"
-        [ -n "$IN_FAIL" ] && set -- "$@" --fail-under "$IN_FAIL"
+        if [ "$IN_MODE" = "readiness" ]; then
+          set -- readiness
+          [ -n "$IN_URL" ] && set -- "$@" "$IN_URL"
+          [ -n "$IN_FAIL" ] && set -- "$@" --fail-under "$IN_FAIL"
+          [ "$IN_BLOCKED" = "true" ] && set -- "$@" --fail-on-blocked
+        else
+          if [ -z "$OPAZU_API_KEY" ]; then
+            echo "::error::mode: check needs api-key (secret OPAZU_API_KEY, free credit at https://www.opazu.com/account). For a free check with no key, use mode: readiness."
+            exit 1
+          fi
+          set -- check
+          [ -n "$IN_NAME" ] && set -- "$@" --name "$IN_NAME"
+          [ -n "$IN_URL" ] && set -- "$@" --url "$IN_URL"
+          [ -n "$IN_WHAT" ] && set -- "$@" --what "$IN_WHAT"
+          [ -n "$IN_AIS" ] && set -- "$@" --ais "$IN_AIS"
+          [ -n "$IN_FAIL" ] && set -- "$@" --fail-under "$IN_FAIL"
+        fi
         node "${{ github.action_path }}/bin/opazu.js" "$@"

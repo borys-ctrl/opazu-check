@@ -26,6 +26,18 @@ The free `check` prints a claim link: open it to keep the report and get an API 
 
 ## 1. After every deploy: GitHub Action
 
+**Free, no key: can AI crawlers read your site?** Add this step after your deploy job. It fails the build if robots.txt blocks AI search crawlers, and writes the findings and fixes to the job summary.
+
+```yaml
+      - uses: borys-ctrl/opazu-check@v1
+        with:
+          mode: readiness
+          url: https://invoicely.example
+          fail-on-blocked: true
+```
+
+**Do AI assistants recommend you?** (about $2 a check)
+
 1. Get an API key at [opazu.com/account](https://www.opazu.com/account) (free credit to start) and add it to your repo as the secret `OPAZU_API_KEY`.
 2. Add this workflow as `.github/workflows/ai-visibility.yml`:
 

@@ -1,6 +1,6 @@
 {
   "name": "opazu",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Check if ChatGPT, Gemini, Perplexity, Claude and Grok recommend your app. Run it after deploy, in CI, or ask your AI agent to run it.",
   "bin": { "opazu": "bin/opazu.js" },
   "files": ["bin", "README.md", "LICENSE"],
