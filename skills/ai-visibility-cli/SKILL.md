@@ -27,6 +27,11 @@ npx -y opazu check --name "Acme Invoices" --url acmeinvoices.com --what "invoici
 
 Report the result as a count ("named in 3 of 21 answers"), then who was named instead and which sites the AIs cited. Answers vary between runs, and they come from the official AI APIs with web search, which can differ from the consumer chat apps; say so rather than overstate.
 
+## 3. Keep it running
+
+- `npx -y opazu init` adds these instructions to the repo's AGENTS.md (and CLAUDE.md, .cursor/rules if present), so future sessions check before a release. Ask the user before changing those files.
+- README badge: `[![AI readiness](https://www.opazu.com/api/badge?url=SITE)](https://www.opazu.com/ai-readiness?url=SITE)`
+
 ## More
 
 - MCP server for richer workflows (next steps, proof checks, re-checks): https://www.opazu.com/api/mcp, setup at https://www.opazu.com/docs/setup

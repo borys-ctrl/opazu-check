@@ -9,10 +9,13 @@ const path = require('path');
 const API = (process.env.OPAZU_API_URL || 'https://www.opazu.com/api/v1').replace(/\/$/, '');
 const HELP = `Usage: npx opazu check [options]
        npx opazu readiness <url> [--json] [--fail-under <passed>]
+       npx opazu init [--url <site>] [--name <name>] [--what <words>]
 
 check: whether AI assistants recommend your app when buyers ask, without your name in the question.
 readiness: whether AI crawlers can read your site (robots.txt for AI bots, text without JavaScript,
            title, schema, sitemap, llms.txt), with fixes to paste. Free, no key.
+init:      add Opazu rules to AGENTS.md (and CLAUDE.md, .cursor/rules if present) so your
+           coding agent checks AI readiness before a release without being asked.
 
 Options:
   --name <name>        App or business name (default: package.json "name")
@@ -42,7 +45,7 @@ function pkg() {
 }
 
 async function call(method, p, key, body) {
-  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.2.1' };
+  const headers = { 'Content-Type': 'application/json', 'User-Agent': 'opazu-cli/1.3.0' };
   if (key) headers.Authorization = `Bearer ${key}`;
   const r = await fetch(API + p, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({}));
@@ -97,11 +100,52 @@ async function readiness(o) {
   if (r.checks.some(c => c.id === 'ai_search_bots' && c.status === 'fail') && o['fail-on-blocked']) process.exit(1);
 }
 
+const MARK = '## AI visibility (Opazu)';
+function rules(site, name, what) {
+  return `${MARK}
+- Before a release, check that AI crawlers can read the site:
+  npx -y opazu readiness ${site} --fail-on-blocked
+  (free, no key). Fix what fails in the code: robots.txt, server-rendered text,
+  meta tags, JSON-LD, sitemap, llms.txt.
+- To see whether ChatGPT, Gemini and Perplexity recommend this product and who
+  they name instead:
+  npx -y opazu check --name "${name}" --url ${site} --what "${what}"
+  The first check is free; later checks cost about $2, so ask the user first.
+`;
+}
+
+function init(o) {
+  const p = pkg();
+  const site = String(o.url || p.homepage || 'https://YOUR-SITE');
+  const name = String(o.name || p.displayName || p.name || 'YOUR NAME');
+  const what = String(o.what || p.description || "what it is, in a buyer's words");
+  const block = rules(site, name, what);
+  const cwd = process.cwd();
+  const done = [];
+  const add = (file, text, create) => {
+    const f = path.join(cwd, file);
+    const exists = fs.existsSync(f);
+    if (!exists && !create) return;
+    const cur = exists ? fs.readFileSync(f, 'utf8') : '';
+    if (cur.includes(MARK)) { done.push(`${file}: already has Opazu rules`); return; }
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(f, cur ? `${cur.replace(/\s*$/, '')}\n\n${text}` : text);
+    done.push(`${file}: ${exists ? 'added Opazu rules' : 'created'}`);
+  };
+  add('AGENTS.md', block, true);
+  add('CLAUDE.md', block, false);
+  if (fs.existsSync(path.join(cwd, '.cursor'))) add('.cursor/rules/opazu.mdc', `---\ndescription: Check AI crawler access and AI assistant recommendations with Opazu\nalwaysApply: false\n---\n${block}`, true);
+  console.log(done.join('\n'));
+  if (site.includes('YOUR-SITE')) console.log('\nNo homepage found in package.json: replace YOUR-SITE, or run again with --url.');
+  console.log('\nTry it now: npx -y opazu readiness ' + site);
+}
+
 async function main() {
   const o = args(process.argv.slice(2));
   const cmd = o._[0];
   if (!cmd || cmd === 'help' || o.help) { console.log(HELP); return; }
   if (cmd === 'readiness') return readiness(o);
+  if (cmd === 'init') return init(o);
   if (cmd !== 'check') { console.error(`Unknown command "${cmd}".\n\n${HELP}`); process.exit(2); }
   let key = process.env.OPAZU_API_KEY || '';
   const p = pkg();

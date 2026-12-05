@@ -1,6 +1,6 @@
 # Opazu: check if ChatGPT recommends your app
 
-[![npm](https://img.shields.io/npm/v/opazu)](https://www.npmjs.com/package/opazu)
+[![npm](https://img.shields.io/npm/v/opazu)](https://www.npmjs.com/package/opazu) [![AI readiness](https://www.opazu.com/api/badge?url=opazu.com)](https://www.opazu.com/ai-readiness?url=opazu.com)
 
 Ask ChatGPT, Gemini, Perplexity, Claude and Grok the questions your buyers ask, without your name in them, and see:
 
@@ -42,7 +42,7 @@ gemini extensions install https://github.com/borys-ctrl/opazu-check
 
 **Any agent that runs shell commands** (portable skill, no MCP): `skills/ai-visibility-cli/SKILL.md` in this repo.
 
-**Repo instructions:** paste this into `AGENTS.md` or `CLAUDE.md` so your agent checks before a release:
+**Repo instructions:** run `npx -y opazu init` (adds the block below to `AGENTS.md`, plus `CLAUDE.md` and `.cursor/rules` if you have them, with your site filled in from package.json), or paste it yourself so your agent checks before a release:
 
 ```markdown
 ## AI visibility (Opazu)
@@ -55,6 +55,12 @@ gemini extensions install https://github.com/borys-ctrl/opazu-check
 ```
 
 Any other MCP client: `https://www.opazu.com/api/mcp` (streamable HTTP, OAuth). Setup for Codex, Cursor, VS Code, Devin and more: [opazu.com/docs/setup](https://www.opazu.com/docs/setup).
+
+**README badge** for your own site (free, refreshes every few hours):
+
+```md
+[![AI readiness](https://www.opazu.com/api/badge?url=yoursite.com)](https://www.opazu.com/ai-readiness?url=yoursite.com)
+```
 
 ## 1. After every deploy: GitHub Action
 
