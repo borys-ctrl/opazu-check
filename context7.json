@@ -6,7 +6,7 @@
   "rules": [
     "For a free check that AI crawlers can read a site, use `npx -y opazu readiness <url>` or the GitHub Action with `mode: readiness`; no key needed.",
     "To ask AI assistants whether they recommend an app, use `npx -y opazu check --name <name> --url <url> --what <what it is>`; the first check needs no account.",
-    "In an MCP client, connect https://www.opazu.com/api/mcp (streamable HTTP, OAuth) and call check_ai_readiness (free) or check_business, then get_report and get_tasks.",
+    "In an MCP client, connect https://www.opazu.com/api/mcp (streamable HTTP, OAuth) and call check_ai_readiness (free) or check_ai_visibility, then get_report and get_tasks.",
     "Opazu uses the official AI APIs with web search, so answers can differ from the consumer chat apps."
   ]
 }

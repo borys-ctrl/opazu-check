@@ -31,6 +31,6 @@ Then complete the sign-in when Cline opens the browser.
 
 ## Verify
 
-List the tools. You should see `check_ai_readiness` (free, no sign-in needed to describe), `check_business`, `get_report`, `get_tasks`, `mark_done`, `verify_progress`, `schedule_recheck` and `list_my_checks`. The full list without an account: https://www.opazu.com/api/mcp/tools
+List the tools. You should see `check_ai_readiness` (free, no sign-in needed to describe), `check_ai_visibility`, `get_report`, `get_tasks`, `mark_done`, `verify_progress`, `schedule_recheck` and `list_my_checks`. The full list without an account: https://www.opazu.com/api/mcp/tools
 
-A first useful call: `check_ai_readiness` with a website URL. It is free and returns fixes to paste. `check_business` is paid from the user's Opazu balance (new accounts get free credit), so ask the user before running it.
+A first useful call: `check_ai_readiness` with a website URL. It is free and returns fixes to paste. `check_ai_visibility` is paid from the user's Opazu balance (new accounts get free credit), so ask the user before running it.
