@@ -14,7 +14,7 @@ const HELP = `Usage: npx opazu check [options]
 check: whether AI assistants recommend your app when buyers ask, without your name in the question.
 readiness: whether AI crawlers can read your site (robots.txt for AI bots, text without JavaScript,
            title, schema, sitemap, llms.txt), with fixes to paste. Free, no key.
-init:      add Opazu rules to AGENTS.md (and CLAUDE.md, .cursor/rules if present) so your
+init:      create opazu.json (name, url, what, limits) and add Opazu rules to AGENTS.md (and CLAUDE.md, .cursor/rules if present) so your
            coding agent checks AI readiness before a release without being asked.
 
 Options:
@@ -42,6 +42,12 @@ function args(argv) {
 
 function pkg() {
   try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')); } catch { return {}; }
+}
+
+// opazu.json in the project root: who you are and your limits, so any agent or CI run uses the same settings.
+// Flags win over opazu.json, which wins over package.json. Schema: https://www.opazu.com/schema/opazu.json
+function conf() {
+  try { return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'opazu.json'), 'utf8')); } catch { return {}; }
 }
 
 async function call(method, p, key, body) {
@@ -80,7 +86,10 @@ function readinessMd(r) {
 }
 
 async function readiness(o) {
-  const url = o._[1] || o.url || pkg().homepage;
+  const c = conf(); const cr = c.readiness || {};
+  const url = o._[1] || o.url || c.url || pkg().homepage;
+  if (o['fail-under'] === undefined && cr.fail_under !== undefined) o['fail-under'] = cr.fail_under;
+  if (!o['fail-on-blocked'] && cr.fail_on_blocked) o['fail-on-blocked'] = true;
   if (!url) { console.error('Usage: npx opazu readiness <url>'); process.exit(2); }
   const r = await call('GET', `/readiness?url=${encodeURIComponent(String(url))}`);
   if (o.json) console.log(JSON.stringify(r, null, 2));
@@ -109,16 +118,17 @@ function rules(site, name, what) {
   meta tags, JSON-LD, sitemap, llms.txt.
 - To see whether ChatGPT, Gemini and Perplexity recommend this product and who
   they name instead:
-  npx -y opazu check --name "${name}" --url ${site} --what "${what}"
+  npx -y opazu check   (reads name, url and what from opazu.json)
   The first check is free; later checks cost about $2, so ask the user first.
 `;
 }
 
 function init(o) {
   const p = pkg();
-  const site = String(o.url || p.homepage || 'https://YOUR-SITE');
-  const name = String(o.name || p.displayName || p.name || 'YOUR NAME');
-  const what = String(o.what || p.description || "what it is, in a buyer's words");
+  const c = conf();
+  const site = String(o.url || c.url || p.homepage || 'https://YOUR-SITE');
+  const name = String(o.name || c.name || p.displayName || p.name || 'YOUR NAME');
+  const what = String(o.what || c.what || p.description || "what it is, in a buyer's words");
   const block = rules(site, name, what);
   const cwd = process.cwd();
   const done = [];
@@ -132,6 +142,12 @@ function init(o) {
     fs.writeFileSync(f, cur ? `${cur.replace(/\s*$/, '')}\n\n${text}` : text);
     done.push(`${file}: ${exists ? 'added Opazu rules' : 'created'}`);
   };
+  const cfg = path.join(cwd, 'opazu.json');
+  if (fs.existsSync(cfg)) done.push('opazu.json: already there');
+  else {
+    fs.writeFileSync(cfg, JSON.stringify({ $schema: 'https://www.opazu.com/schema/opazu.json', name, url: site, what, ais: ['chatgpt', 'gemini', 'perplexity'], readiness: { fail_on_blocked: true } }, null, 2) + '\n');
+    done.push('opazu.json: created (edit name, url and what; the CLI and the GitHub Action read it)');
+  }
   add('AGENTS.md', block, true);
   add('CLAUDE.md', block, false);
   if (fs.existsSync(path.join(cwd, '.cursor'))) add('.cursor/rules/opazu.mdc', `---\ndescription: Check AI crawler access and AI assistant recommendations with Opazu\nalwaysApply: false\n---\n${block}`, true);
@@ -148,11 +164,15 @@ async function main() {
   if (cmd === 'init') return init(o);
   if (cmd !== 'check') { console.error(`Unknown command "${cmd}".\n\n${HELP}`); process.exit(2); }
   let key = process.env.OPAZU_API_KEY || '';
-  const p = pkg();
-  const name = o.name || p.displayName || p.name;
-  const website = o.url || p.homepage;
-  const what = o.what || p.description;
-  if (!name || !website || !what) { console.error('Need --name, --url and --what (or a package.json with name, homepage and description).'); process.exit(2); }
+  const p = pkg(); const c = conf();
+  const name = o.name || c.name || p.displayName || p.name;
+  const website = o.url || c.url || p.homepage;
+  const what = o.what || c.what || p.description;
+  if (!o.city && c.city) o.city = c.city;
+  if (!o.state && c.state) o.state = c.state;
+  if (!o.ais && Array.isArray(c.ais)) o.ais = c.ais.join(',');
+  if (o['fail-under'] === undefined && c.fail_under !== undefined) o['fail-under'] = c.fail_under;
+  if (!name || !website || !what) { console.error('Need --name, --url and --what (or an opazu.json, or a package.json with name, homepage and description). Run npx opazu init to create opazu.json.'); process.exit(2); }
   const local = !!(o.city && o.state);
   const body = { business_name: String(name), website: String(website), business_type: String(what), wait: true, ...(local ? { city: String(o.city), state: String(o.state) } : { online: true }), ...(o.ais ? { engines: String(o.ais).split(',').map(s => s.trim()) } : {}) };
   if (!o.json) console.error(`Asking AI assistants about ${name}… (usually 1-3 minutes)`);

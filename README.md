@@ -56,6 +56,22 @@ gemini extensions install https://github.com/borys-ctrl/opazu-check
 
 Any other MCP client: `https://www.opazu.com/api/mcp` (streamable HTTP, OAuth). Setup for Codex, Cursor, VS Code, Devin and more: [opazu.com/docs/setup](https://www.opazu.com/docs/setup).
 
+**opazu.json** (created by `npx opazu init`) keeps your settings in the repo, so every agent session, terminal run and the GitHub Action check the same thing. Flags override it.
+
+```json
+{
+  "$schema": "https://www.opazu.com/schema/opazu.json",
+  "name": "Acme Invoices",
+  "url": "https://acmeinvoices.com",
+  "what": "invoicing app for freelancers",
+  "ais": ["chatgpt", "gemini", "perplexity"],
+  "fail_under": 10,
+  "readiness": { "fail_on_blocked": true, "fail_under": 10 }
+}
+```
+
+For a local business add `"city"` and `"state"`.
+
 **README badge** for your own site (free, refreshes every few hours):
 
 ```md

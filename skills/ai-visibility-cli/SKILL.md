@@ -29,7 +29,8 @@ Report the result as a count ("named in 3 of 21 answers"), then who was named in
 
 ## 3. Keep it running
 
-- `npx -y opazu init` adds these instructions to the repo's AGENTS.md (and CLAUDE.md, .cursor/rules if present), so future sessions check before a release. Ask the user before changing those files.
+- If the repo has an `opazu.json`, `npx -y opazu check` and `readiness` read the name, site, description and limits from it, so no flags are needed.
+- `npx -y opazu init` creates `opazu.json` and adds these instructions to the repo's AGENTS.md (and CLAUDE.md, .cursor/rules if present), so future sessions check before a release. Ask the user before changing those files.
 - README badge: `[![AI readiness](https://www.opazu.com/api/badge?url=SITE)](https://www.opazu.com/ai-readiness?url=SITE)`
 
 ## More
