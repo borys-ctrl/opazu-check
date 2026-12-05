@@ -40,6 +40,20 @@ The free `check` prints a claim link: open it to keep the report and get an API 
 gemini extensions install https://github.com/borys-ctrl/opazu-check
 ```
 
+**Any agent that runs shell commands** (portable skill, no MCP): `skills/ai-visibility-cli/SKILL.md` in this repo.
+
+**Repo instructions:** paste this into `AGENTS.md` or `CLAUDE.md` so your agent checks before a release:
+
+```markdown
+## AI visibility (Opazu)
+- Before a release, check that AI crawlers can read the site:
+  npx -y opazu readiness https://YOUR-SITE --fail-on-blocked
+  (free, no key). Fix what fails in the code.
+- To see whether ChatGPT, Gemini and Perplexity recommend this product:
+  npx -y opazu check --name "YOUR NAME" --url YOUR-SITE --what "what it is"
+  First check free; later checks cost about $2, so ask the user first.
+```
+
 Any other MCP client: `https://www.opazu.com/api/mcp` (streamable HTTP, OAuth). Setup for Codex, Cursor, VS Code, Devin and more: [opazu.com/docs/setup](https://www.opazu.com/docs/setup).
 
 ## 1. After every deploy: GitHub Action
