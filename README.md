@@ -72,6 +72,8 @@ Any other MCP client: `https://www.opazu.com/api/mcp` (streamable HTTP, OAuth). 
 
 For a local business add `"city"` and `"state"`.
 
+**Agent skills:** `skills/ai-visibility-cli` (one-off checks from any shell) and `skills/ai-marketing-agent` (an agent runs the product's AI-search marketing cycle: measure, fix, prove). Also listed at https://www.opazu.com/.well-known/agent-skills/index.json.
+
 **README badge** for your own site (free, refreshes every few hours):
 
 ```md
