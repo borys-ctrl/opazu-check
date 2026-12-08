@@ -161,6 +161,14 @@ curl -X POST https://www.opazu.com/api/v1/checks \
 
 Docs: [opazu.com/docs/api](https://www.opazu.com/docs/api) · OpenAPI: [opazu.com/openapi.json](https://www.opazu.com/openapi.json)
 
+## 5. In a Paperclip agent company
+
+For [Paperclip](https://github.com/paperclipai/paperclip) companies there is a plugin that gives agents the Opazu tools (with a per-company cost limit) and a ready-made **AI Search Marketing Team** company: Head of Growth, AI Visibility Analyst, Web Engineer, Content Writer and Outreach Specialist. See [`paperclip/`](./paperclip).
+
+```bash
+paperclipai company import "https://github.com/borys-ctrl/opazu-check?path=paperclip/company" --target new
+```
+
 ## How the check works
 
 Opazu writes the questions a buyer would ask for your category ("best invoicing app for freelancers"), asks each AI through its official API with web search on, in a fresh chat, several times, and counts the answers that name you. A single answer means little because AI answers change between runs; the share across many answers is the number that holds up.

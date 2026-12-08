@@ -1,0 +1,48 @@
+{
+  "name": "paperclip-plugin-opazu",
+  "version": "0.1.0",
+  "description": "Paperclip plugin: give your agents Opazu tools to check whether ChatGPT, Gemini, Perplexity, Claude and Grok recommend your product, see who they name instead, get next steps, and re-check.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Opazu <borys@opazu.com>",
+  "homepage": "https://github.com/borys-ctrl/opazu-check/tree/main/paperclip/plugin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/borys-ctrl/opazu-check.git",
+    "directory": "paperclip/plugin"
+  },
+  "keywords": [
+    "paperclip",
+    "paperclip-plugin",
+    "ai-visibility",
+    "geo",
+    "aeo",
+    "chatgpt",
+    "marketing",
+    "agents"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "paperclipPlugin": {
+    "manifest": "./dist/manifest.js",
+    "worker": "./dist/worker.js"
+  },
+  "scripts": {
+    "build": "node ./build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "dependencies": {
+    "@paperclipai/plugin-sdk": "^2026.1207.0"
+  }
+}
